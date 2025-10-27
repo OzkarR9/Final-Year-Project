@@ -1,0 +1,21 @@
+<div class="card">
+  <h3>Full Schedule</h3>
+  <div id="calendarApp" style="margin-top:8px;">
+    <div class="calendar-toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="calPrev" class="pill">◀</button>
+        <button id="calToday" class="pill">Today</button>
+        <button id="calNext" class="pill">▶</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div id="calRange" style="font-weight:700; color:#334155;">Week of —</div>
+        <button id="viewWeek" class="pill" aria-pressed="true">Week</button>
+        <button id="viewDay" class="pill" aria-pressed="false">Day</button>
+      </div>
+    </div>
+
+    <div id="calendarContainer" class="week-view" style="position:relative;">
+      <!-- time gutter + days grid injected by JS -->
+    </div>
+  </div>
+</div>
