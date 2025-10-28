@@ -27,6 +27,14 @@ __pycache__/
 *.pyo
 *.pyd
 
+# Generated files
+# ---------------
+# TTS output files
+tts_output.wav
+
+# Temp folder for temporary files
+temp/
+
 # Operating System Files
 # ----------------------
 # macOS
