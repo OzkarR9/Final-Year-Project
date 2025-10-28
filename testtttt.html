@@ -14,7 +14,7 @@
 
     /* App layout: left sidebar | main content | right alerts/tools */
     .app {
-      display: flex;
+      display: grid;
       grid-template-columns: var(--sidebar-width) 1fr 360px;
       grid-template-rows: 72px 1fr auto; /* add a third row for the chat */
       gap: 18px;
@@ -178,39 +178,13 @@
       display:flex; justify-content:space-between; align-items:center;
     }
 
-    /* Chat placed in middle column below quick-access / cards (was previously a fixed centered overlay) */
-    .center-chat {
-      position: relative; /* flow within the app */
-      margin-top: 12px; /* small gap from surrounding cards */
-      width: 920px; /* default preferred width */
-      max-width: calc(100% - 48px);
-      max-height: 82vh; /* taller chat */
-      min-height: 360px; /* ensure usable height */
-      background: linear-gradient(180deg,#ffffff,#fbfeff);
-      border-radius: 12px;
-      box-shadow: 0 24px 60px rgba(9,20,36,0.12);
-      overflow:hidden;
-      display:flex; flex-direction:column;
-      z-index: 1;
-    }
+    /* Quick access tiles */
+    .quick-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin-top:6px; }
 
-    /* When placed inside the quick-grid, make the chat span the full grid width and behave like a tool-card */
-    .quick-grid > .center-chat {
-      grid-column: 1 / -1;
-      width: 100%;
-      max-width: none;
-      margin: 0; /* align with other tool-cards */
-      box-shadow: 0 8px 20px rgba(9,20,36,0.04);
-      background: white;
+    .tool-card {
+      background:white; padding:10px; border-radius:10px; box-shadow: 0 6px 16px rgba(9,20,36,0.04);
+      display:flex; justify-content:space-between; align-items:center;
     }
-    .chat-header { padding:12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #eef2ff; background: linear-gradient(90deg,#fff,#f8fbff); }
-    .chat-messages { padding:12px; overflow:auto; display:flex; flex-direction:column; gap:8px; background: linear-gradient(180deg,#fbfeff,#fff); flex:1; }
-    .msg { max-width:78%; padding:10px 12px; border-radius:10px; font-size:14px; line-height:1.3; }
-    .msg.user { align-self:flex-end; background:#e6f0ff; color:#05264c; border-bottom-right-radius:4px; }
-    .msg.assistant { align-self:flex-start; background:#f1f5f9; color:#072036; border-bottom-left-radius:4px; }
-    .chat-input { display:flex; gap:8px; padding:12px; border-top:1px solid #eef2ff; background:linear-gradient(180deg,#fff,#fbfeff); }
-    .chat-input input { flex:1; padding:10px; border-radius:10px; border:1px solid #e6eefc; }
-    .send { background:#2563eb; color:white; border:0; padding:10px 12px; border-radius:10px; cursor:pointer; }
 
     /* Responsive */
     @media (max-width: 1100px) {
@@ -313,53 +287,71 @@
         </ul>
       </div>
 
-      <div style="margin-top:auto;font-size:12px;color:#94a3b8;">Prototype UI — no backend</div>
+                  <div style="margin-top:auto;font-size:12px;color:#94a3b8;">Prototype UI — no backend</div>
     </nav>
 
-    <!-- Chat embedded as a full-width quick access card -->
-    <div class="center-chat" role="dialog" aria-label="Command chat window">
-      <div class="chat-header">
-        <div style="display:flex;gap:10px;align-items:center;">
-          <div style="width:36px;height:36px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;">AI</div>
-          <div>
-            <div style="font-weight:700;">Student AI Companion</div>
-            <div style="font-size:12px;color:#64748b;">Type commands or questions</div>
+    <!-- CENTER: schedule & wellness (left-of-chat) -->
+    </nav>
+
+    <!-- CENTER: schedule & wellness (left-of-chat) -->
+    </nav>
+
+    <!-- CENTER: schedule & wellness (left-of-chat) -->
+    <main class="content" id="main-content" role="main">
+      <div class="cards" aria-label="Schedule and wellness">
+        <div class="card" aria-hidden="false">
+          <h3>Schedule</h3>
+          <div id="calendarApp" style="margin-top:8px;">
+            <div class="calendar-toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button id="calPrev" class="pill">◀</button>
+                <button id="calToday" class="pill">Today</button>
+                <button id="calNext" class="pill">▶</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <div id="calRange" style="font-weight:700; color:#334155;">Week of —</div>
+                <button id="viewWeek" class="pill" aria-pressed="true">Week</button>
+                <button id="viewDay" class="pill" aria-pressed="false">Day</button>
+              </div>
+            </div>
+
+            <div id="calendarContainer" class="week-view" style="position:relative;">
+              <!-- time gutter + days grid injected by JS -->
+            </div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <div style="font-size:12px;color:#64748b;">Command mode</div>
-          <button class="pill" aria-label="Minimize chat" id="chatMin">Minimize</button>
-        </div>
-      </div>
 
-      <!-- Live2D avatar placed inside chat (moved from Proactive nudges) -->
-      <div class="live2d-grid" style="padding:12px; display:flex; gap:12px; align-items:flex-start; border-bottom:1px solid #f1f5f9;">
-        <div style="width:96px; flex-shrink:0; text-align:center;">
-          <img id="pekoraAvatar" src="Usada_Pekora.png" alt="Usada Pekora avatar" style="width:96px; height:auto; border-radius:8px; box-shadow: 0 8px 20px rgba(9,20,36,0.06); display:block; margin:0 auto;" />
-        </div>
-        <div style="flex:1; font-size:13px; color:#475569;">
-          <div style="font-weight:700;">Pekora — Study buddy</div>
-          <div style="margin-top:6px;">A friendly avatar that offers motivational nudges and lighthearted reminders. Type a quick message above to send it to the main chat.</div>
-        </div>
-      </div>
-
-      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
-        <div class="msg assistant">Hi — try commands like: "Plan my week", "Break my report into tasks", or "Remind me to eat breakfast at 8 AM".</div>
-      </div>
-
-      <div class="chat-input">
-        <input id="chatInput" type="text" placeholder="Type a command, e.g. 'Schedule 2 focus sessions tomorrow'" aria-label="Command input" />
-        <button id="chatSend" class="send" aria-label="Send command">Send</button>
-      </div>
-    </div>
-
-    <!-- MODIFICATION: Added id="main-content" to this element -->
-    <main class="content" id="main-content" role="main">
-        <!-- The content of this section will be dynamically replaced by renderer.js -->
-        <!-- You can leave a placeholder here -->
         <div class="card">
-            <h3>Loading...</h3>
+          <h3>Wellness snapshot</h3>
+          <div class="wellness-grid" style="margin-top:8px;">
+            <div class="wellness-tile">
+              <div class="small">Last sleep</div>
+              <div style="font-weight:700;font-size:18px;margin-top:6px;">5.5 hrs</div>
+              <div class="small" style="margin-top:6px;color:#ef4444;">At risk — encourage wind-down</div>
+            </div>
+
+            <div class="wellness-tile">
+              <div class="small">Meals today</div>
+              <div style="font-weight:700;font-size:18px;margin-top:6px;">1 / 3</div>
+              <div style="margin-top:8px;"><button class="pill">Log meal</button></div>
+            </div>
+          </div>
         </div>
+
+        <div class="card">
+          <h3>Proactive nudges</h3>
+          <div style="margin-top:8px;">
+            <div class="small">High workload next 48 hours</div>
+            <div style="font-weight:700;margin-top:6px;">Suggested: split report tasks, schedule 2 focus sessions, earlier bedtime</div>
+            <div style="margin-top:10px;" class="small">Actions: Auto-schedule tasks · Remind me later</div>
+            <div style="margin-top:12px; display:flex; gap:8px;">
+              <button class="pill">Auto-schedule</button>
+              <button class="pill">Remind later</button>
+            </div>
+            <!-- live2d-grid removed: moved into chatbox per user request -->
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- RIGHT: alerts + quick access (moved here) -->
@@ -522,21 +514,16 @@
   
 
   <script>
-    chatMin.addEventListener('click', () => {
-      // simple UI-only minimize: toggle height to header-only
-      if (centerChat.style.height && centerChat.style.height !== '') {
-        centerChat.style.height = '';
-        centerChat.style.maxHeight = '72vh';
-        chatMessages.style.display = 'flex';
-        chatInput.style.display = 'flex';
-        chatMin.textContent = 'Minimize';
-      } else {
-        centerChat.style.height = '60px';
-        centerChat.style.maxHeight = '60px';
-        chatMessages.style.display = 'none';
-        chatInput.style.display = 'none';
-        chatMin.textContent = 'Expand';
-      }
+    // Expand/collapse alerts (UI-only)
+    function toggleAlert(el) {
+      const isExpanded = el.classList.toggle('expanded');
+      el.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+      const details = el.querySelector('.details');
+      if (details) details.setAttribute('aria-hidden', isExpanded ? 'false' : 'true');
+    }
+    document.querySelectorAll('.alert').forEach(a => {
+      a.addEventListener('click', () => toggleAlert(a));
+      a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAlert(a); } });
     });
 
     // Pekora input removed — no forwarding logic needed
@@ -585,6 +572,132 @@
       } catch (e) {
         // ignore storage errors
       }
+    })();
+  </script>
+  <script>
+    // Lightweight week/day calendar renderer
+    (function(){
+      // sample events (replace with real data or fetch)
+      const events = [
+        { id:1, title:'Focus Session: Algorithms', start:'2025-09-26T15:00:00', end:'2025-09-26T15:50:00', meta:{type:'focus'} },
+        { id:2, title:'Doctor appointment', start:'2025-09-27T09:00:00', end:'2025-09-27T09:30:00', meta:{type:'health'} },
+        { id:3, title:'Pod check-in', start:'2025-09-26T18:00:00', end:'2025-09-26T18:30:00', meta:{type:'social'} },
+        { id:4, title:'Study group', start:'2025-09-25T14:30:00', end:'2025-09-25T16:00:00' },
+        { id:5, title:'Overlap A', start:'2025-09-26T15:10:00', end:'2025-09-26T15:40:00' }
+      ];
+
+      // state
+      let currentDate = new Date(); // start of current week
+      let view = 'week'; // or 'day'
+
+      const calContainer = document.getElementById('calendarContainer');
+      const calRange = document.getElementById('calRange');
+      const btnPrev = document.getElementById('calPrev');
+      const btnNext = document.getElementById('calNext');
+      const btnToday = document.getElementById('calToday');
+      const btnWeek = document.getElementById('viewWeek');
+      const btnDay = document.getElementById('viewDay');
+
+      function startOfWeek(d) { const copy = new Date(d); const day = copy.getDay(); copy.setDate(copy.getDate() - day + 1); /* make Monday start */ return new Date(copy.getFullYear(), copy.getMonth(), copy.getDate()); }
+      function formatRange(start) { const end = new Date(start); end.setDate(end.getDate()+6); return start.toLocaleDateString() + ' — ' + end.toLocaleDateString(); }
+
+      function render() {
+        calContainer.innerHTML = '';
+        const weekStart = startOfWeek(currentDate);
+        calRange.textContent = view === 'week' ? formatRange(weekStart) : weekStart.toLocaleDateString();
+
+        // time gutter
+        const gutter = document.createElement('div'); gutter.className = 'time-gutter';
+        for (let h=0; h<24; h++){
+          const hour = document.createElement('div'); hour.className='hour'; hour.textContent = (h<10? '0'+h: h) + ':00'; gutter.appendChild(hour);
+        }
+        calContainer.appendChild(gutter);
+
+        // days grid
+        const daysGrid = document.createElement('div'); daysGrid.className = 'days-grid';
+        const days = [];
+        for (let i=0;i<7;i++){
+          const d = new Date(weekStart); d.setDate(weekStart.getDate()+i);
+          days.push(d);
+          const col = document.createElement('div'); col.className = 'day-column';
+          const header = document.createElement('div'); header.className='day-header'; header.innerHTML = `<div>${d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'})}</div><div style="font-size:12px;color:#64748b;">${d.toLocaleDateString()}</div>`;
+          col.appendChild(header);
+          // hour slots (for height)
+          for (let h=0; h<24; h++){ const slot=document.createElement('div'); slot.className='hour-slot'; col.appendChild(slot); }
+          daysGrid.appendChild(col);
+        }
+        calContainer.appendChild(daysGrid);
+
+        // Place events: filter by visible range
+        const visibleEvents = events.filter(ev => {
+          const s = new Date(ev.start);
+          const e = ev.end ? new Date(ev.end) : s;
+          return s >= days[0] && s < new Date(days[6].getFullYear(), days[6].getMonth(), days[6].getDate()+1);
+        });
+
+        // group by day
+        const byDay = {};
+        visibleEvents.forEach(ev=>{
+          const s = new Date(ev.start);
+          const dayKey = s.toISOString().slice(0,10);
+          byDay[dayKey] = byDay[dayKey] || [];
+          byDay[dayKey].push(ev);
+        });
+
+        Object.keys(byDay).forEach(dayKey => {
+          const evs = byDay[dayKey].map(ev => ({...ev, startDt:new Date(ev.start), endDt: ev.end? new Date(ev.end): new Date(ev.start)}));
+          // sort by start
+          evs.sort((a,b)=>a.startDt - b.startDt);
+          // simple overlap handling: columns assignment
+          const columns = [];
+          evs.forEach(ev=>{
+            let placed=false;
+            for (let c=0;c<columns.length;c++){
+              const last = columns[c][columns[c].length-1];
+              if (ev.startDt >= last.endDt){ columns[c].push(ev); placed=true; break; }
+            }
+            if (!placed) columns.push([ev]);
+          });
+
+          // find column index for each event
+          const dayColIndex = days.findIndex(d => d.toISOString().slice(0,10) === dayKey);
+          if (dayColIndex === -1) return;
+          const dayCol = daysGrid.children[dayColIndex];
+
+          columns.forEach((colEvents, colIndex)=>{
+            colEvents.forEach(ev => {
+              const top = (ev.startDt.getHours() + ev.startDt.getMinutes()/60) * 48; // px
+              const bottom = (ev.endDt.getHours() + ev.endDt.getMinutes()/60) * 48;
+              const height = Math.max(24, bottom - top);
+              const evEl = document.createElement('div');
+              evEl.className = 'event-block';
+              evEl.style.top = (top + 36) + 'px'; // account for header
+              evEl.style.height = height + 'px';
+              // split width based on columns
+              const totalCols = columns.length;
+              const leftPercent = (colIndex/totalCols) * 100;
+              const widthPercent = (1/totalCols) * 100;
+              evEl.style.left = `calc(${leftPercent}% + 8px)`;
+              evEl.style.width = `calc(${widthPercent}% - 16px)`;
+              evEl.textContent = ev.title;
+              evEl.title = ev.title + ' — ' + ev.startDt.toLocaleTimeString() + (ev.endDt? ' to ' + ev.endDt.toLocaleTimeString() : '');
+              evEl.tabIndex = 0;
+              evEl.addEventListener('click', ()=> alert(ev.title + '\n' + ev.startDt + ' — ' + ev.endDt));
+              dayCol.appendChild(evEl);
+            });
+          });
+        });
+      }
+
+      // wire buttons
+      btnPrev.addEventListener('click', ()=>{ if(view==='week') currentDate.setDate(currentDate.getDate()-7); else currentDate.setDate(currentDate.getDate()-1); render(); });
+      btnNext.addEventListener('click', ()=>{ if(view==='week') currentDate.setDate(currentDate.getDate()+7); else currentDate.setDate(currentDate.getDate()+1); render(); });
+      btnToday.addEventListener('click', ()=>{ currentDate = new Date(); render(); });
+      btnWeek.addEventListener('click', ()=>{ view='week'; btnWeek.setAttribute('aria-pressed','true'); btnDay.setAttribute('aria-pressed','false'); render(); });
+      btnDay.addEventListener('click', ()=>{ view='day'; btnWeek.setAttribute('aria-pressed','false'); btnDay.setAttribute('aria-pressed','true'); render(); });
+
+      // initial render
+      render();
     })();
   </script>
 

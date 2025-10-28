@@ -21,16 +21,34 @@ function createMainWindow() {
   // mainWindow.webContents.openDevTools();
 }
 
+// Function to create the chat window.
+function createChatWindow() {
+  const chatWindow = new BrowserWindow({
+    width: 400,
+    height: 600,
+    webPreferences: {
+      // Same as main window
+    }
+  });
+
+  chatWindow.loadFile('chat.html');
+
+  // Optional: Open DevTools for chat window
+  // chatWindow.webContents.openDevTools();
+}
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 app.whenReady().then(() => {
   createMainWindow();
+  createChatWindow();
 
   // On macOS it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createMainWindow();
+      createChatWindow();
     }
   });
 });
