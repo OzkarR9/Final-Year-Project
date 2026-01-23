@@ -12,6 +12,28 @@ let tray = null;
 // flag to know when the user really wants to quit
 app.isQuiting = false;
 
+// Single instance lock - prevent multiple instances from running
+const gotTheLock = app.requestSingleInstanceLock();
+
+if (!gotTheLock) {
+  // Another instance is already running, exit immediately without initialization
+  app.exit(0);
+} else {
+  // Handle when someone tries to open a second instance
+  app.on('second-instance', (event, commandLine, workingDirectory) => {
+    log('Second instance detected - focusing existing window');
+    // Someone tried to run a second instance, we should focus our window.
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      try {
+        mainWindow.setSkipTaskbar(false);
+      } catch (err) {}
+      mainWindow.focus();
+    }
+  });
+}
+
 // Function to create the main application window.
 function createMainWindow() {
   // Create the browser window.
