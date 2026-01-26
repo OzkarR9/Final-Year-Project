@@ -1,13 +1,30 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
+const { spawn } = require('child_process');
 
 // Simple logger that prefixes ISO timestamp so logs are easy to read in terminal
 const log = (...args) => console.log(new Date().toISOString(), ...args);
+
+// Function to get the Python executable path
+function getPythonPath() {
+  if (app.isPackaged) {
+    // Production: Use bundled Python
+    return path.join(process.resourcesPath, 'python-dist', 'python.exe');
+  } else {
+    // Development: Use bundled if exists, otherwise system Python
+    const bundledPath = path.join(__dirname, 'python-dist', 'python.exe');
+    if (require('fs').existsSync(bundledPath)) {
+      return bundledPath;
+    }
+  }
+  return 'python'; // Fallback to system Python
+}
 
 // Keep global references to avoid GC
 let mainWindow = null;
 let chatWindow = null;
 let tray = null;
+let pythonProcess = null;
 
 // flag to know when the user really wants to quit
 app.isQuiting = false;
@@ -190,6 +207,9 @@ function createTray() {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 app.whenReady().then(() => {
+  // Start Python backend
+  startPythonBackend();
+  
   createMainWindow();
   createChatWindow();
   createTray();
@@ -204,9 +224,43 @@ app.whenReady().then(() => {
   });
 });
 
+// Function to start the Python backend
+function startPythonBackend() {
+  const pythonPath = getPythonPath();
+  const scriptPath = path.join(__dirname, 'srcipt', 'backend.py');
+  
+  log('Starting Python backend...');
+  log('Python path:', pythonPath);
+  log('Script path:', scriptPath);
+  
+  pythonProcess = spawn(pythonPath, [scriptPath]);
+  
+  pythonProcess.stdout.on('data', (data) => {
+    log('Python:', data.toString().trim());
+  });
+  
+  pythonProcess.stderr.on('data', (data) => {
+    log('Python Error:', data.toString().trim());
+  });
+  
+  pythonProcess.on('close', (code) => {
+    log(`Python process exited with code ${code}`);
+    pythonProcess = null;
+  });
+}
+
 // Quit when all windows are closed, except on macOS.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
+  }
+});
+
+// Clean up Python process when app quits
+app.on('before-quit', () => {
+  log('App quitting - cleaning up Python backend');
+  if (pythonProcess) {
+    pythonProcess.kill();
+    pythonProcess = null;
   }
 });

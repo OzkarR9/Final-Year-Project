@@ -28,6 +28,11 @@ __pycache__/
 *.pyo
 *.pyd
 
+# Bundled Python (exclude from git - distribute separately)
+python-dist/
+python-embed.zip
+get-pip.py
+
 # Generated files
 # ---------------
 # TTS output files
